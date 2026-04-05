@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家事メンテナンストラッカー｜貯まる家計の設計図</title>
+<style>
+  :root {
+    --bg:        #FAF7F2;
+    --surface:   #FFFFFF;
+    --surface2:  #F5F0E8;
+    --border:    #E8DFD0;
+    --border2:   #D4C8B4;
+    --text:      #3A2E22;
+    --text2:     #8A7A68;
+    --text3:     #B5A898;
+    --accent:    #C4724A;
+    --accent-bg: #FAEDE6;
+    --accent2:   #8B6F47;
+    --green:     #5C7A5C;
+    --green-bg:  #EAF2EA;
+    --amber:     #B8860B;
+    --amber-bg:  #FDF6E3;
+    --red:       #A83232;
+    --red-bg:    #FAE8E8;
+    --radius:    12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .header-channel {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: auto;
+  }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  .stats { display: flex; gap: 8px; margin-bottom: 16px; }
+  .stat {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.amber { color: var(--amber); }
+  .stat-num.green { color: var(--green); }
+  .stat-label { font-size: 10px; color: var(--text3); margin-top: 2px; letter-spacing: 0.04em; }
+
+  .tabs { display: flex; gap: 5px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .confirm-bar {
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    border: 1px solid;
+  }
+  .confirm-bar.done { background: var(--green-bg); border-color: #B8D4B8; }
+  .confirm-bar.undo { background: var(--amber-bg); border-color: #E0D090; }
+  .confirm-text { font-size: 12px; font-weight: 500; }
+  .confirm-text.done { color: var(--green); }
+  .confirm-text.undo { color: var(--amber); }
+  .confirm-btn {
+    background: transparent;
+    border: 1px solid;
+    border-radius: 6px;
+    padding: 3px 11px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .confirm-btn.done { border-color: var(--green); color: var(--green); }
+  .confirm-btn.undo { border-color: var(--amber); color: var(--amber); }
+
+  .section-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+  .task-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .task-row:hover { background: var(--surface2); }
+  .task-row.selected { border-color: var(--accent); border-width: 1.5px; }
+  .task-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--border2);
+  }
+  .task-dot.overdue { background: var(--red); }
+  .task-dot.soon { background: var(--amber); }
+  .task-dot.ok { background: var(--green); }
+  .task-info { flex: 1; min-width: 0; }
+  .task-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .task-meta { font-size: 11px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .badge.overdue { background: var(--red-bg); color: var(--red); }
+  .badge.soon { background: var(--amber-bg); color: var(--amber); }
+  .badge.ok { background: var(--green-bg); color: var(--green); }
+  .badge.none { background: var(--surface2); color: var(--text3); }
+
+  .cal-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .cal-task-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .cal-nav {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+    font-family: inherit;
+  }
+  .cal-nav:hover { background: var(--border); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .cal-day-label {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text3);
+    padding: 2px 0;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .cal-day {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .cal-day.in-month { color: var(--text); cursor: pointer; }
+  .cal-day.in-month:hover:not(.done-day) { background: var(--surface2); }
+  .cal-day.today { font-weight: 700; color: var(--accent); }
+  .cal-day.today::after {
+    content: '';
+    display: block;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 1px auto 0;
+  }
+  .cal-day.done-day {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cal-day.done-day:hover { background: var(--accent2); }
+  .cal-day.other-month { color: var(--border2); }
+  .cal-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.6;
+  }
+  .cal-footer strong { color: var(--text2); font-weight: 600; }
+
+  .footer-credit {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-credit span { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-channel">貯まる家計の設計図</div>
+  <div class="header-title">家事メンテナンストラッカー</div>
+  <div class="header-sub">視聴者特典</div>
+</div>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num red" id="s-overdue">0</div><div class="stat-label">要対応</div></div>
+    <div class="stat"><div class="stat-num amber" id="s-soon">0</div><div class="stat-label">今週中</div></div>
+    <div class="stat"><div class="stat-num green" id="s-ok">0</div><div class="stat-label">OK</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('all',this)">すべて</button>
+    <button class="tab" onclick="setTab('kitchen',this)">キッチン</button>
+    <button class="tab" onclick="setTab('bath',this)">水回り</button>
+    <button class="tab" onclick="setTab('living',this)">居室</button>
+    <button class="tab" onclick="setTab('machine',this)">設備</button>
+  </div>
+
+  <div id="confirm-area"></div>
+
+  <div class="section-lbl" id="list-label">タスクを選んで実施日を記録</div>
+  <div class="task-list" id="task-list"></div>
+
+  <div id="cal-area" style="display:none">
+    <div class="cal-wrap">
+      <div class="cal-task-name" id="cal-task-name"></div>
+      <div class="cal-header">
+        <button class="cal-nav" onclick="moveMonth(-1)">&#8249;</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="cal-nav" onclick="moveMonth(1)">&#8250;</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-footer" id="cal-footer"></div>
+    </div>
+  </div>
+
+  <div class="footer-credit"><span>貯まる家計の設計図</span>　視聴者限定特典ツール</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'tamamru_housework_v1';
+
+const tasks = [
+  {id:'k1',name:'換気扇フィルター',cat:'kitchen',freq:30,tip:'重曹水に10分つけ置き→すすぐ。本体クリーニングは業者へ'},
+  {id:'k2',name:'コンロ周り拭き掃除',cat:'kitchen',freq:7,tip:'食器用洗剤を薄めて五徳と天板を拭く'},
+  {id:'k3',name:'シンク・排水口',cat:'kitchen',freq:7,tip:'重曹→クエン酸で泡洗浄。シンクはスポンジで磨くだけ'},
+  {id:'k4',name:'冷蔵庫内の整理',cat:'kitchen',freq:30,tip:'使いかけを確認して棚板をさっと拭く'},
+  {id:'k5',name:'電子レンジ内',cat:'kitchen',freq:30,tip:'水入りコップを2分加熱→蒸気で汚れが浮くので拭くだけ'},
+  {id:'b1',name:'浴槽・床',cat:'bath',freq:1,tip:'入浴後すぐスポンジで。床はシャワーで流すだけでもOK'},
+  {id:'b2',name:'浴室の壁・天井（カビ防止）',cat:'bath',freq:30,tip:'防カビ燻煙剤（らくハピなど）を炊くだけ'},
+  {id:'b3',name:'お風呂の排水口',cat:'bath',freq:14,tip:'カバーを外して洗う。髪の毛は毎日取るとラク'},
+  {id:'b4',name:'洗面台',cat:'bath',freq:7,tip:'鏡→ボウル→蛇口の順。クエン酸スプレーで水垢が落ちやすい'},
+  {id:'b5',name:'1階トイレ',cat:'bath',freq:7,tip:'流せるシートで便器・床・壁を拭くだけ'},
+  {id:'b6',name:'2階トイレ',cat:'bath',freq:7,tip:'月・木など曜日固定がおすすめ'},
+  {id:'l1',name:'床の掃除機がけ（全室）',cat:'living',freq:7,tip:'2階建ては上→下の順で'},
+  {id:'l2',name:'棚・家具の上の埃払い',cat:'living',freq:30,tip:'化学雑巾でさっと拭く。照明器具も忘れずに'},
+  {id:'l3',name:'玄関・たたき',cat:'living',freq:7,tip:'ほうきで掃いて雑巾がけ'},
+  {id:'l4',name:'窓ガラス・サッシ',cat:'living',freq:90,tip:'サッシは歯ブラシで埃→ガラスは新聞紙で拭くとピカピカ'},
+  {id:'l5',name:'カーテンの洗濯',cat:'living',freq:180,tip:'フックを外してネットに入れてドラム式で洗える'},
+  {id:'m1',name:'ドラム式フィルター掃除',cat:'machine',freq:7,tip:'乾燥フィルターを取り外して埃を払うだけ'},
+  {id:'m2',name:'洗濯機の槽洗浄',cat:'machine',freq:30,tip:'ドラム式専用クリーナーで槽洗浄コースを回す'},
+  {id:'m3',name:'洗濯機ドアパッキン拭き',cat:'machine',freq:30,tip:'パッキンの水気と埃を拭き取る。カビ予防になる'},
+  {id:'m4',name:'エアコンフィルター掃除',cat:'machine',freq:14,tip:'掃除機でフィルターの埃を吸うだけ。内部は業者へ'},
+  {id:'m5',name:'給湯器フィルター確認',cat:'machine',freq:90,tip:'フィルターの詰まりを確認。機種により場所が異なる'},
+];
+
+let records = {};
+let currentTab = 'all';
+let selectedTaskId = null;
+let calYear, calMonth;
+let pendingConfirm = null;
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${parseInt(m)}月${parseInt(d)}日`;
+}
+function freqLabel(f) {
+  if (f===1) return '毎日';
+  if (f<=7) return '週1回';
+  if (f<=14) return '2週に1回';
+  if (f<=31) return '月1回';
+  if (f<=92) return '3か月に1回';
+  return '半年に1回';
+}
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch(e){}
+}
+function loadRecords() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) records = JSON.parse(r);
+  } catch(e) { records = {}; }
+  const d = new Date();
+  calYear = d.getFullYear();
+  calMonth = d.getMonth();
+  render();
+}
+function getLastDone(id) {
+  const d = records[id];
+  if (!d || !d.length) return null;
+  return d.slice().sort().reverse()[0];
+}
+function getDaysLeft(id, freq) {
+  const last = getLastDone(id);
+  if (!last) return null;
+  const next = new Date(last);
+  next.setDate(next.getDate() + freq);
+  return Math.round((next - new Date(today())) / 86400000);
+}
+function getStatus(id, freq) {
+  const dl = getDaysLeft(id, freq);
+  if (dl === null) return 'none';
+  if (dl <= 0) return 'overdue';
+  if (dl <= 7) return 'soon';
+  return 'ok';
+}
+function setTab(tab, el) {
+  currentTab = tab;
+  selectedTaskId = null;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function selectTask(id) {
+  selectedTaskId = (selectedTaskId === id) ? null : id;
+  render();
+}
+function moveMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCal();
+}
+function recordDate(taskId, dateStr) {
+  if (!records[taskId]) records[taskId] = [];
+  const idx = records[taskId].indexOf(dateStr);
+  if (idx >= 0) {
+    records[taskId].splice(idx, 1);
+    pendingConfirm = {type:'undo', taskId, dateStr};
+  } else {
+    records[taskId].push(dateStr);
+    pendingConfirm = {type:'done', taskId, dateStr};
+  }
+  saveRecords();
+  render();
+}
+function undoLast() {
+  if (!pendingConfirm) return;
+  const {taskId, dateStr} = pendingConfirm;
+  if (records[taskId]) {
+    const idx = records[taskId].indexOf(dateStr);
+    if (idx >= 0) records[taskId].splice(idx, 1);
+  }
+  pendingConfirm = {type:'undo', taskId, dateStr};
+  saveRecords();
+  render();
+}
+function clearConfirm() { pendingConfirm = null; render(); }
+
+function renderConfirm() {
+  const area = document.getElementById('confirm-area');
+  if (!pendingConfirm) { area.innerHTML = ''; return; }
+  const task = tasks.find(t => t.id === pendingConfirm.taskId);
+  if (pendingConfirm.type === 'done') {
+    area.innerHTML = `<div class="confirm-bar done"><div class="confirm-text done">${fmtDate(pendingConfirm.dateStr)}「${task.name}」を記録しました</div><button class="confirm-btn done" onclick="undoLast()">取り消す</button></div>`;
+  } else {
+    area.innerHTML = `<div class="confirm-bar undo"><div class="confirm-text undo">記録を取り消しました</div><button class="confirm-btn undo" onclick="clearConfirm()">OK</button></div>`;
+  }
+}
+
+function renderCal() {
+  const task = tasks.find(t => t.id === selectedTaskId);
+  if (!task) return;
+  const doneDates = records[task.id] || [];
+  const todayStr = today();
+
+  document.getElementById('cal-task-name').textContent = task.name + '　' + task.tip;
+  document.getElementById('cal-title').textContent = `${calYear}年${calMonth+1}月`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const labels = ['日','月','火','水','木','金','土'];
+
+  let html = labels.map(l => `<div class="cal-day-label">${l}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div class="cal-day other-month">${prevDays - firstDay + i + 1}</div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = ds === todayStr;
+    const isDone = doneDates.includes(ds);
+    const cls = ['cal-day','in-month', isToday?'today':'', isDone?'done-day':''].filter(Boolean).join(' ');
+    html += `<div class="${cls}" onclick="recordDate('${task.id}','${ds}')">${d}</div>`;
+  }
+  const rem = 42 - firstDay - daysInMonth;
+  for (let i = 1; i <= rem; i++) html += `<div class="cal-day other-month">${i}</div>`;
+  document.getElementById('cal-grid').innerHTML = html;
+
+  const last = getLastDone(task.id);
+  const dl = getDaysLeft(task.id, task.freq);
+  let footer = '';
+  if (last) {
+    footer = `前回：<strong>${fmtDate(last)}</strong>　`;
+    if (dl < 0) footer += `次回目安：<strong style="color:var(--red)">${Math.abs(dl)}日超過</strong>`;
+    else if (dl === 0) footer += `次回目安：<strong>今日</strong>`;
+    else footer += `次回目安：<strong>あと${dl}日</strong>`;
+  } else {
+    footer = 'やった日をタップすると記録できます';
+  }
+  document.getElementById('cal-footer').innerHTML = footer;
+}
+
+function render() {
+  const filtered = currentTab === 'all' ? tasks : tasks.filter(t => t.cat === currentTab);
+  const sorted = [...filtered].sort((a,b) => {
+    const o = {overdue:0,soon:1,none:2,ok:3};
+    return o[getStatus(a.id,a.freq)] - o[getStatus(b.id,b.freq)];
+  });
+
+  let overdue=0, soon=0, ok=0;
+  tasks.forEach(t => {
+    const s = getStatus(t.id,t.freq);
+    if (s==='overdue') overdue++;
+    else if (s==='soon') soon++;
+    else if (s==='ok') ok++;
+  });
+  document.getElementById('s-overdue').textContent = overdue;
+  document.getElementById('s-soon').textContent = soon;
+  document.getElementById('s-ok').textContent = ok;
+
+  renderConfirm();
+
+  document.getElementById('task-list').innerHTML = sorted.map(t => {
+    const s = getStatus(t.id, t.freq);
+    const last = getLastDone(t.id);
+    const dl = getDaysLeft(t.id, t.freq);
+    const isSel = selectedTaskId === t.id;
+
+    let badge = '';
+    if (s==='overdue') badge = '<span class="badge overdue">要対応</span>';
+    else if (s==='soon') badge = '<span class="badge soon">今週中</span>';
+    else if (s==='ok') badge = '<span class="badge ok">OK</span>';
+    else badge = '<span class="badge none">未記録</span>';
+
+    let meta = freqLabel(t.freq);
+    if (last) {
+      if (dl <= 0) meta += `　前回：${fmtDate(last)}（${Math.abs(dl)}日超過）`;
+      else meta += `　前回：${fmtDate(last)}（あと${dl}日）`;
+    }
+
+    return `<div class="task-row${isSel?' selected':''}" onclick="selectTask('${t.id}')">
+      <div class="task-dot ${s}"></div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-meta">${meta}</div>
+      </div>
+      ${badge}
+    </div>`;
+  }).join('');
+
+  const calArea = document.getElementById('cal-area');
+  if (selectedTaskId) {
+    const task = tasks.find(t => t.id === selectedTaskId);
+    calArea.style.display = 'block';
+    document.getElementById('list-label').textContent = 'やった日をカレンダーでタップして記録';
+    renderCal();
+  } else {
+    calArea.style.display = 'none';
+    document.getElementById('list-label').textContent = 'タスクを選んで実施日を記録';
+  }
+}
+
+loadRecords();
+</script>
+</body>
+</html>

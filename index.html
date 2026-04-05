@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>貯まる家計の設計図</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --border: #E8DFD0;
+    --text: #3A2E22;
+    --text2: #8A7A68;
+    --text3: #B5A898;
+    --accent: #C4724A;
+    --accent2: #8B6F47;
+    --accent-bg: #FAEDE6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  .hero {
+    text-align: center;
+    padding: 64px 24px 48px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+  }
+  .hero p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+  .hero-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    margin: 4px;
+  }
+  .hero-btn.outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+  }
+
+  .section {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 24px 56px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  .tool-card:hover { border-color: var(--accent); }
+  .tool-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .tool-info { flex: 1; }
+  .tool-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .tool-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .tool-badge {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+  .tool-arrow {
+    font-size: 16px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  .about {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 22px;
+  }
+  .about p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.9;
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.04em;
+  }
+  footer span { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">貯まる<span>家計</span>の設計図</div>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">YouTube / 家計管理</div>
+  <h1>節約じゃなく、<br>家計を「設計」する。</h1>
+  <p>40〜50代女性のための、無理なく続く家計管理の考え方を発信しています。<br>毎月じゃない支出を「見える化」して、お金が貯まる仕組みをつくりましょう。</p>
+  <a href="https://www.youtube.com/@tamaru-kakeibo" class="hero-btn" target="_blank">YouTubeを見る</a>
+  <a href="#tools" class="hero-btn outline">無料ツールを使う</a>
+</div>
+
+<div class="section" id="tools">
+  <div class="section-title">視聴者限定ツール</div>
+
+  <a href="./家事トラッカー_貯まる家計の設計図.html" class="tool-card">
+    <div class="tool-icon">🏠</div>
+    <div class="tool-info">
+      <div class="tool-name">家事メンテナンストラッカー</div>
+      <div class="tool-desc">換気扇・エアコン・お風呂など、月1回・年1回の家事をカレンダーでかんたん記録。次回目安が自動で計算されます。</div>
+      <div class="tool-badge">無料で使う</div>
+    </div>
+    <div class="tool-arrow">›</div>
+  </a>
+
+</div>
+
+<div class="section">
+  <div class="section-title">このサイトについて</div>
+  <div class="about">
+    <p>「貯まる家計の設計図」は、40〜50代の女性に向けて家計管理の考え方を発信するYouTubeチャンネルです。節約テクニックではなく、特別費・年間支出・定期メンテナンスなど「毎月じゃない支出」を設計することで、無理なくお金が残る家計をつくることをテーマにしています。</p>
+  </div>
+</div>
+
+<footer><span>貯まる家計の設計図</span>　All rights reserved.</footer>
+
+</body>
+</html>
